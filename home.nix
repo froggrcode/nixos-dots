@@ -5,7 +5,7 @@ let
 	 oxwm = "oxwm";             # OXWM window manager config folder
 	 kitty = "kitty";           # Kitty terminal style folder
 #	 rofi = "rofi";             # App launcher / picker config
-#	 picom = "picom";           # Picom compositor config folder
+	 picom = "picom";           # Picom compositor config folder
        };
 in
 {
@@ -47,6 +47,7 @@ home.packages = with pkgs; [
 	brightnessctl # Actual brightness hardware control used by XF86MonBrightness* binds
 	gtk3          # Provides gtk-launch, used for default-browser keybind
 	playerctl     # Controls Spotify/browser media (play/pause/next) from keybinds
+	picom
 
 	#---------------------------
 	# Editors
@@ -139,59 +140,6 @@ programs.git = {
       name = "artyom";
       email = "artyom@vdnhk.local";
     };
-  };
-};
-
-# Picom: lightweight X11 compositor — transparent terminals and clean text
-# fading over the Vega iGPU (GLX backend) without a RAM tax.
-services.picom = {
-  enable = true;
-  backend = "xrender";
-  vSync = true;
-
-  shadow = true;
-  shadowOffsets = [ (-7) (-7) ];
-  shadowExclude = [
-    "name = 'Notification'"
-    "class_g ?= 'Notify-osd'"
-    "_GTK_FRAME_EXTENTS@:c"
-  ];
-
-  fade = true;
-  fadeSteps = [ 0.03 0.03 ];
-
-  inactiveOpacity = 0.8;
-  opacityRules = [
-    "100:class_g = 'kitty' && fullscreen"
-    "90:class_g = 'kitty'"
-  ];
-
-  wintypes = {
-    tooltip = { fade = true; shadow = true; opacity = 0.95; focus = true; full-shadow = false; };
-    dock = { shadow = false; clip-shadow-above = true; };
-    dnd = { shadow = false; };
-    popup_menu = { opacity = 0.95; };
-    dropdown_menu = { opacity = 0.95; };
-  };
-
-  # everything without a dedicated option, in picom's own key names
-  settings = {
-    shadow-radius = 7;
-    frame-opacity = 1.0;
-    inactive-opacity-override = false;
-    blur-kern = "3x3box";
-    blur-background-exclude = [
-      "window_type = 'dock'"
-      "window_type = 'desktop'"
-      "_GTK_FRAME_EXTENTS@:c"
-    ];
-    dithered-present = false;
-    mark-wmwin-focused = true;
-    mark-ovredir-focused = true;
-    detect-client-opacity = true;
-    detect-transient = true;
-    use-damage = true;
-    log-level = "warn";
   };
 };
 
