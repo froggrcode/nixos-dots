@@ -71,7 +71,7 @@ home.packages = with pkgs; [
 	#---------------------------
 	# Reading
 	#---------------------------
-#	bookokrat.packages.${pkgs.system}.default # Terminal EPUB/PDF reader — attribute
+	bookokrat.packages.${pkgs.system}.default # Terminal EPUB/PDF reader — attribute
 	                                            # name confirmed via `nix flake show`
 
 	#---------------------------
@@ -111,22 +111,22 @@ home.packages = with pkgs; [
 # Kitty is forced into an isolated, clean mono font layout for reading.
 # The font argument is double-quoted because .desktop Exec lines do not
 # understand single quotes; %f passes the opened file through to bookokrat.
-#xdg.desktopEntries.bookokrat = {
-#  name = "Bookokrat";
-#  genericName = "EPUB/PDF Reader";
-#  comment = "Terminal EPUB/PDF reader";
-#  exec = "kitty -o \"font_family=JetBrainsMono Nerd Font\" -o font_size=13 bookokrat %f";
-#  terminal = false; # already wrapped in kitty ourselves — launcher shouldn't
+xdg.desktopEntries.bookokrat = {
+  name = "Bookokrat";
+  genericName = "EPUB/PDF Reader";
+  comment = "Terminal EPUB/PDF reader";
+  exec = "kitty -o \"font_family=JetBrainsMono Nerd Font\" -o font_size=13 bookokrat %f";
+  terminal = false; # already wrapped in kitty ourselves — launcher shouldn't
                      # also try to open its own terminal around it
-#  categories = [ "Utility" "Office" ];
-#};
+  categories = [ "Utility" "Office" ];
+};
 
-#xdg.mimeApps = {
-#  enable = true;
-#  defaultApplications = {
-#    "application/epub+zip" = "bookokrat.desktop";
-#  };
-#};
+xdg.mimeApps = {
+  enable = true;
+  defaultApplications = {
+    "application/epub+zip" = "bookokrat.desktop";
+  };
+};
 
 #=============================
 # USER PROGRAM CONFIGURATIONS 
@@ -146,12 +146,53 @@ programs.git = {
 # fading over the Vega iGPU (GLX backend) without a RAM tax.
 services.picom = {
   enable = true;
-  fade = true;
-  fadeDelta = 4;
-  inactiveOpacity = 0.95;
-  activeOpacity = 1.0;
-  backend = "glx";
+  backend = "xrender";
   vSync = true;
+
+  shadow = true;
+  shadowOffsets = [ (-7) (-7) ];
+  shadowExclude = [
+    "name = 'Notification'"
+    "class_g ?= 'Notify-osd'"
+    "_GTK_FRAME_EXTENTS@:c"
+  ];
+
+  fade = true;
+  fadeSteps = [ 0.03 0.03 ];
+
+  inactiveOpacity = 0.8;
+  opacityRules = [
+    "100:class_g = 'kitty' && fullscreen"
+    "90:class_g = 'kitty'"
+  ];
+
+  wintypes = {
+    tooltip = { fade = true; shadow = true; opacity = 0.95; focus = true; full-shadow = false; };
+    dock = { shadow = false; clip-shadow-above = true; };
+    dnd = { shadow = false; };
+    popup_menu = { opacity = 0.95; };
+    dropdown_menu = { opacity = 0.95; };
+  };
+
+  # everything without a dedicated option, in picom's own key names
+  settings = {
+    shadow-radius = 7;
+    frame-opacity = 1.0;
+    inactive-opacity-override = false;
+    blur-kern = "3x3box";
+    blur-background-exclude = [
+      "window_type = 'dock'"
+      "window_type = 'desktop'"
+      "_GTK_FRAME_EXTENTS@:c"
+    ];
+    dithered-present = false;
+    mark-wmwin-focused = true;
+    mark-ovredir-focused = true;
+    detect-client-opacity = true;
+    detect-transient = true;
+    use-damage = true;
+    log-level = "warn";
+  };
 };
 
 programs.fzf = {

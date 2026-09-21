@@ -69,6 +69,14 @@
   # Xfce desktop backend (session/settings daemons, fallback stability)
   services.xserver.desktopManager.xfce.enable = true;
 
+  services.libinput = {
+    enable = true;
+    touchpad = {
+      naturalScrolling = true; # content follows your fingers, like a phone
+      tapping = true;          # optional: tap to click
+    };
+  };
+
   # OXWM (Oxidized Window Manager) — TonyBtw's Zig-based tiling WM,
   # the primary user workspace. Its config lives in ~/.config/oxwm.
   services.xserver.windowManager.oxwm.enable = true;
