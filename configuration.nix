@@ -93,6 +93,8 @@
     plugins = with pkgs; [ thunar-archive-plugin ];
   };
 
+  
+  
   # Battery / lid-event management: xfce4-power-manager is already pulled in
   # by services.xserver.desktopManager.xfce.enable, and there is no separate
   # services.xfce.xfce4-power-manager option, so nothing extra is needed.
@@ -152,6 +154,7 @@
     nerd-fonts.jetbrains-mono
     nerd-fonts.bigblue-terminal
     nerd-fonts.lilex
+    nerf-fonts.iosevka
   ];
 
 fonts.fontconfig.localConf = ''
@@ -190,7 +193,6 @@ fonts.fontconfig.localConf = ''
   #==================================================
   # This builds the login account profile ('artyom' matching flake.nix)
   users.users.artyom = {
-    initialPassword = "Froggrcode1812";
     isNormalUser = true; # Identifies this as an interactive human account
     description = "artyom";
     # Group clearances: wheel = admin privileges | vboxusers = running local VMs safely

@@ -49,6 +49,8 @@ home.packages = with pkgs; [
 	playerctl     # Controls Spotify/browser media (play/pause/next) from keybinds
 	picom
 	feh
+	xfce4-whisker-menu-plugin
+	
 
 	#---------------------------
 	# Editors
@@ -69,6 +71,11 @@ home.packages = with pkgs; [
 	zed-editor      # GUI IDE 
 	discord
 	spotify       # unfree — nixpkgs.config.allowUnfree is already set in configuration.nix
+
+	#----------------
+	# Bowsers
+	#---------------
+	heliumnix.packages.${pkgs.system}.default
 
 	#---------------------------
 	# Reading

@@ -16,6 +16,11 @@
    url = "github:bugzmanov/bookokrat";
    inputs.nixpkgs.follows = "nixpkgs";
   };
+
+  heliumnix = {
+    url = "git+https://codeberg.org/rozodru/heliumnix.git";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
  };
 
  outputs = { self, nixpkgs, home-manager, bookokrat, ...}@inputs: {
