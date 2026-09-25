@@ -35,12 +35,12 @@
   # dropping file cache.
   zramSwap = {
     enable = true;
-    algorithm = "zstd";
+    algorithm = "lz4";
     memoryPercent = 100;
     priority = 100;
   };
   boot.kernel.sysctl = {
-    "vm.swappiness" = 150;
+    "vm.swappiness" = 80;
     "vm.dirty_background_ratio" = 5;
     "vm.dirty_ratio" = 10;
   };

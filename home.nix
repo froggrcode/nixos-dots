@@ -48,6 +48,7 @@ home.packages = with pkgs; [
 	gtk3          # Provides gtk-launch, used for default-browser keybind
 	playerctl     # Controls Spotify/browser media (play/pause/next) from keybinds
 	picom
+	feh
 
 	#---------------------------
 	# Editors
@@ -65,7 +66,7 @@ home.packages = with pkgs; [
 	#---------------------------
 	# GUI daily drivers
 	#---------------------------
-	vscodium      # Open-source VS Code build, no Microsoft telemetry/branding
+	zed-editor      # GUI IDE 
 	discord
 	spotify       # unfree — nixpkgs.config.allowUnfree is already set in configuration.nix
 
