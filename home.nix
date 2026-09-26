@@ -52,7 +52,7 @@ in
     xfce.xfce4-whiskermenu-plugin  # Whisker Menu — this plugin lives under the `xfce`
     gruvbox-gtk-theme
     everforest-gtk-theme
-    kanagawa-gtk-theme
+   # kanagawa-gtk-theme
     magnetic-catppuccin-gtk 
 
     #---------------------------
