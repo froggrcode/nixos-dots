@@ -39,6 +39,26 @@
         "type": "github"
       }
     },
+    "heliumnix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1776293430,
+        "narHash": "sha256-fw2egPqpoccME3KREiaq+PYlARzSWqsqTKwQDDyluoc=",
+        "ref": "refs/heads/main",
+        "rev": "2b0a27f4e24bc31e9543279896f3529577aeaf9c",
+        "revCount": 12,
+        "type": "git",
+        "url": "https://codeberg.org/rozodru/heliumnix.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://codeberg.org/rozodru/heliumnix.git"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -78,6 +98,7 @@
     "root": {
       "inputs": {
         "bookokrat": "bookokrat",
+        "heliumnix": "heliumnix",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs"
       }

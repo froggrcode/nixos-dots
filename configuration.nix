@@ -19,7 +19,7 @@
 
   # NOTE: still unset. Not urgent, but worth setting once so logs/timestamps
   # (like the journalctl ones we've been reading) are correct.
-   time.timeZone = "Argentina/Mendoza";
+  time.timeZone = "Argentina/Mendoza";
 
   system.stateVersion = "26.05"; # Did you read the comment?
 
@@ -93,8 +93,6 @@
     plugins = with pkgs; [ thunar-archive-plugin ];
   };
 
-  
-  
   # Battery / lid-event management: xfce4-power-manager is already pulled in
   # by services.xserver.desktopManager.xfce.enable, and there is no separate
   # services.xfce.xfce4-power-manager option, so nothing extra is needed.
@@ -154,22 +152,22 @@
     nerd-fonts.jetbrains-mono
     nerd-fonts.bigblue-terminal
     nerd-fonts.lilex
-    nerf-fonts.iosevka
+    nerd-fonts.iosevka
   ];
 
-fonts.fontconfig.localConf = ''
-  <?xml version='1.0'?>
-  <!DOCTYPE fontconfig SYSTEM 'fonts.dtd'>
-  <fontconfig>
-    <match target="font">
-      <test name="family" qual="any" compare="eq">
-        <string>BigBlueTerm Nerd Font</string>
-      </test>
-      <edit mode="assign" name="antialias"><bool>false</bool></edit>
-      <edit mode="assign" name="hinting"><bool>false</bool></edit>
-    </match>
-  </fontconfig>
-'';
+  fonts.fontconfig.localConf = ''
+    <?xml version='1.0'?>
+    <!DOCTYPE fontconfig SYSTEM 'fonts.dtd'>
+    <fontconfig>
+      <match target="font">
+        <test name="family" qual="any" compare="eq">
+          <string>BigBlueTerm Nerd Font</string>
+        </test>
+        <edit mode="assign" name="antialias"><bool>false</bool></edit>
+        <edit mode="assign" name="hinting"><bool>false</bool></edit>
+      </match>
+    </fontconfig>
+  '';
 
   # =========================================================================
   # GLOBAL ENVIRONMENT VARIABLES
