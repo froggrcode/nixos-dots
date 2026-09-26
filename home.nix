@@ -50,9 +50,10 @@ in
     picom                          # Compositor
     feh                            # Wallpaper setter / lightweight image viewer for OXWM
     xfce.xfce4-whiskermenu-plugin  # Whisker Menu — this plugin lives under the `xfce`
-                                    # attribute set in nixpkgs, NOT top-level. Installing
-                                    # it only makes it available; it still has to be added
-                                    # to the panel by hand via the panel-editor UI.
+    gruvbox-gtk-theme
+    everforest-gtk-theme
+    kanagawa-gtk-theme
+    magnetic-catppuccin-gtk 
 
     #---------------------------
     # Editors
