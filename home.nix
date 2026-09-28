@@ -61,6 +61,7 @@ in
     gruvbox-dark-gtk
     gruvbox-plus-icons
     colloid-icon-theme
+    kanagawa-icon-theme
     # Catppuccin widget colors for Appearance -> Style. Plain nixpkgs build —
     # no custom derivation. Known limitation: this build has no xfwm4 folder,
     # so it can't be used for Window Manager -> Style (Gruvbox handles that).
