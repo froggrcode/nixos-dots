@@ -4,8 +4,9 @@ let
   configs = {
     oxwm = "oxwm";             # OXWM window manager config folder
     kitty = "kitty";           # Kitty terminal style folder
-    # rofi = "rofi";           # App launcher / picker config
+     rofi = "rofi";           # App launcher / picker config
     picom = "picom";           # Picom compositor config folder
+	gtk-themes = "gtk-themes";	# Desktop Pal and future manual theme drops
   };
 in
 {
@@ -49,11 +50,18 @@ in
     playerctl                      # Controls Spotify/browser media (play/pause/next) from keybinds
     picom                          # Compositor
     feh                            # Wallpaper setter / lightweight image viewer for OXWM
+	dunst
     xfce.xfce4-whiskermenu-plugin  # Whisker Menu — this plugin lives under the `xfce`
     gruvbox-gtk-theme
     everforest-gtk-theme
-   # kanagawa-gtk-theme
-    magnetic-catppuccin-gtk 
+    magnetic-catppuccin-gtk
+
+
+	#-------------
+	# Screenshots
+	#-------------
+    maim
+    slop
 
     #---------------------------
     # Editors
@@ -73,7 +81,7 @@ in
     #---------------------------
     zed-editor    # GUI IDE
     discord
-    spotify       # unfree — nixpkgs.config.allowUnfree is already set in configuration.nix
+    rmpc       # Removed spotify for this
 
     #---------------------------
     # Browsers
@@ -144,6 +152,29 @@ in
   #=============================
   # USER PROGRAM CONFIGURATIONS
   #=============================
+	services.mpd = {
+	  enable = true;
+	  musicDirectory = "${config.home.homeDirectory}/Music";
+	};
+
+	programs.tealdeer = {
+	  enable = true;
+	  settings = {
+	    updates.auto_update = true;   # keeps the page cache fresh without you thinking about it
+	  };
+	};
+
+  programs.firefox = {
+  	  enable = true;
+  	
+  	  # Force-install Bitwarden so it's there on first launch
+  	  policies.ExtensionSettings = {
+  	    "{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
+  	      install_url = "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi";
+  	      installation_mode = "force_installed";
+  	    };
+  	  };
+  	};	
 
   programs.git = {
     enable = true;
