@@ -54,18 +54,15 @@ in
     xfce4-whiskermenu-plugin       # Whisker Menu — still has to be added to the panel by hand via the panel editor
 
     #---------------------------
-    # GTK themes (installed only; pick the active one in Xfce Appearance -> Style)
+    # GTK themes (installed only; pick the active one in Xfce Appearance -> Style
+    # and Window Manager -> Style)
     #---------------------------
-    gruvbox-gtk-theme
-    everforest-gtk-theme
-    # (magnetic-catppuccin-gtk.override {
-    #   accent = [ "all" ];
-    #   flavor = ["mocha"];
-    # })
-    (catppuccin-gtk.override {
-      variant = "mocha";
-      accents = [ "blue" ];
-    })
+    # Prebuilt release — includes real xfwm4 border/title-bar assets that
+    # nixpkgs' own catppuccin-gtk build is missing (see pkgs/catppuccin-gtk-mocha.nix)
+    (pkgs.callPackage ./pkgs/catppuccin-gtk-mocha.nix { })
+
+    # Second color option, different project from the Fausto family we dropped
+    gruvbox-dark-gtk
 
     #---------------------------
     # Screenshots / recording
