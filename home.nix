@@ -58,7 +58,10 @@ in
     #---------------------------
     gruvbox-gtk-theme
     everforest-gtk-theme
-    magnetic-catppuccin-gtk
+    (magnetic-catppuccin-gtk.override {
+      flavor = [ "mocha" ];   # darkest/richest
+      accent = [ "blue" ];
+    })
 
     #---------------------------
     # Screenshots / recording
