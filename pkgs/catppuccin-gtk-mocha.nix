@@ -19,7 +19,7 @@ stdenvNoCC.mkDerivation {
     # PLACEHOLDER — this build WILL fail the first time with a hash
     # mismatch error that prints the real hash. Copy that hash back in
     # here and rebuild. Standard workflow for pinning a fetchzip source.
-    hash = lib.fakeHash;
+    hash = "sha256-AtYLGiez+Hm36KO788aS6FwSOzOkvuNKflDepACsL+o=";
   };
 
   dontBuild = true;
