@@ -4,9 +4,9 @@ let
   configs = {
     oxwm = "oxwm";             # OXWM window manager config folder
     kitty = "kitty";           # Kitty terminal style folder
-     rofi = "rofi";           # App launcher / picker config
+    rofi = "rofi";             # App launcher / picker config
     picom = "picom";           # Picom compositor config folder
-	gtk-themes = "gtk-themes";	# Desktop Pal and future manual theme drops
+    gtk-themes = "gtk-themes"; # DesktopPal97 and future manual theme drops
   };
 in
 {
@@ -50,19 +50,22 @@ in
     playerctl                      # Controls Spotify/browser media (play/pause/next) from keybinds
     picom                          # Compositor
     feh                            # Wallpaper setter / lightweight image viewer for OXWM
-	dunst
-    xfce.xfce4-whiskermenu-plugin  # Whisker Menu — this plugin lives under the `xfce`
+    dunst                          # Notification daemon (start it only from OXWM autostart to avoid clashing with xfce4-notifyd)
+    xfce4-whiskermenu-plugin       # Whisker Menu — still has to be added to the panel by hand via the panel editor
+
+    #---------------------------
+    # GTK themes (installed only; pick the active one in Xfce Appearance -> Style)
+    #---------------------------
     gruvbox-gtk-theme
     everforest-gtk-theme
     magnetic-catppuccin-gtk
 
-
-	#-------------
-	# Screenshots
-	#-------------
-    maim
-    slop
-    ffmpeg
+    #---------------------------
+    # Screenshots / recording
+    #---------------------------
+    maim                           # Screenshot capture
+    slop                           # Region selection used by maim -s and ffmpeg region recording
+    ffmpeg                         # Screen recording via x11grab
 
     #---------------------------
     # Editors
@@ -87,14 +90,14 @@ in
     #---------------------------
     # Browsers
     #---------------------------
-    inputs.heliumnix.packages.${pkgs.system}.default # Helium — pulled from its own
-                                                       # flake, see flake.nix inputs
+    # Helium — pulled from its own flake, see flake.nix inputs
+    inputs.heliumnix.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     #---------------------------
     # Reading
     #---------------------------
-    inputs.bookokrat.packages.${pkgs.system}.default # Terminal EPUB/PDF reader — attribute
-                                                       # name confirmed via `nix flake show`
+    # Terminal EPUB/PDF reader — attribute name confirmed via `nix flake show`
+    inputs.bookokrat.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     #---------------------------
     # Shell quality-of-life: fuzzy search, better output, smarter navigation
@@ -153,29 +156,29 @@ in
   #=============================
   # USER PROGRAM CONFIGURATIONS
   #=============================
-	services.mpd = {
-	  enable = true;
-	  musicDirectory = "${config.home.homeDirectory}/Music";
-	};
+  services.mpd = {
+    enable = true;
+    musicDirectory = "${config.home.homeDirectory}/Music";
+  };
 
-	programs.tealdeer = {
-	  enable = true;
-	  settings = {
-	    updates.auto_update = true;   # keeps the page cache fresh without you thinking about it
-	  };
-	};
+  programs.tealdeer = {
+    enable = true;
+    settings = {
+      updates.auto_update = true; # keeps the page cache fresh without you thinking about it
+    };
+  };
 
   programs.firefox = {
-  	  enable = true;
-  	
-  	  # Force-install Bitwarden so it's there on first launch
-  	  policies.ExtensionSettings = {
-  	    "{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
-  	      install_url = "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi";
-  	      installation_mode = "force_installed";
-  	    };
-  	  };
-  	};	
+    enable = true;
+
+    # Force-install Bitwarden so it's there on first launch
+    policies.ExtensionSettings = {
+      "{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi";
+        installation_mode = "force_installed";
+      };
+    };
+  };
 
   programs.git = {
     enable = true;
