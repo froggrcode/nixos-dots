@@ -58,9 +58,13 @@ in
     #---------------------------
     gruvbox-gtk-theme
     everforest-gtk-theme
-    (magnetic-catppuccin-gtk.override {
-      flavor = [ "mocha" ];   # darkest/richest
-      accent = [ "blue" ];
+    # (magnetic-catppuccin-gtk.override {
+    #   accent = [ "all" ];
+    #   flavor = ["mocha"];
+    # })
+    (catppuccin-gtk.override {
+      variant = "mocha";
+      accents = [ "blue" ];
     })
 
     #---------------------------
