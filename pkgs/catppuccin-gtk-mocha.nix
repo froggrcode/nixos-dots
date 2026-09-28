@@ -26,7 +26,10 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
     mkdir -p $out/share/themes
-    cp -r . $out/share/themes/Catppuccin-Mocha-Blue-Standard
+    # The release zip contains three variants side by side
+    # (base / hdpi / xhdpi) — use the base one directly as the theme root
+    # so GTK finds index.theme where it expects it.
+    cp -r "catppuccin-mocha-blue-standard+default" "$out/share/themes/Catppuccin-Mocha-Blue-Standard"
     runHook postInstall
   '';
 
