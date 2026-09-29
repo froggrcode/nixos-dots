@@ -52,7 +52,7 @@ in
     feh                            # Wallpaper setter / lightweight image viewer for OXWM
     dunst                          # Notification daemon (start it only from OXWM autostart to avoid clashing with xfce4-notifyd)
     xfce4-whiskermenu-plugin       # Whisker Menu — still has to be added to the panel by hand via the panel editor
-	uname 
+	 
 	
     #---------------------------
     # GTK themes (installed only; pick the active one in Xfce Appearance -> Style)
