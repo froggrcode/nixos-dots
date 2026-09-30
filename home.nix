@@ -234,12 +234,12 @@ in
   gtk = {
     enable = true;
     theme = {
-      name = "Adwaita-dark";
-      package = pkgs.gnome-themes-extra;
+      name = "Gruvbox-Dark";
+      package = pkgs.gruvbox-dark-gtk;
     };
     iconTheme = {
-      name = "Papirus-Dark";
-      package = pkgs.papirus-icon-theme;
+      name = "Gruvbox-Dark";
+      package = pkgs.gruvbox-plus-icons;
     };
     font = {
       name = "JetBrainsMono Nerd Font";
@@ -248,9 +248,9 @@ in
   };
 
   home.pointerCursor = {
-    name = "Bibata-Modern-Classic";
+    name = "Bibata-Modern-Amber";
     package = pkgs.bibata-cursors;
-    size = 24;
+    size = 16;
     enable = true;
     gtk.enable = true;
     x11.enable = true; # covers XWayland apps (Steam, some older tools) too
