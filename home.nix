@@ -238,7 +238,7 @@ in
       package = pkgs.gruvbox-dark-gtk;
     };
     iconTheme = {
-      name = "Gruvbox Plus Dark";
+      name = "Gruvbox-Plus-Dark";
       package = pkgs.gruvbox-plus-icons;
     };
     font = {
@@ -246,6 +246,15 @@ in
       size = 11;
     };
   };
+  
+programs.rofi = {
+  enable = true;
+  extraConfig = {
+    show-icons = true;
+    icon-theme = "Gruvbox-Plus-Dark"; # <-- Exactly matches your iconTheme.name
+    drun-display-format = "{icon} {name}";
+  };
+};
 
   home.pointerCursor = {
     name = "Bibata-Modern-Amber";
