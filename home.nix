@@ -234,11 +234,11 @@ in
   gtk = {
     enable = true;
     theme = {
-      name = "Gruvbox-Dark";
+      name = "gruvbox-dark";
       package = pkgs.gruvbox-dark-gtk;
     };
     iconTheme = {
-      name = "Gruvbox-Dark";
+      name = "Gruvbox Plus Dark";
       package = pkgs.gruvbox-plus-icons;
     };
     font = {
