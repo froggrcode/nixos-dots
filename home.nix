@@ -247,15 +247,6 @@ in
     };
   };
   
-programs.rofi = {
-  enable = true;
-  extraConfig = {
-    show-icons = true;
-    icon-theme = "Gruvbox-Plus-Dark"; # <-- Exactly matches your iconTheme.name
-    drun-display-format = "{icon} {name}";
-  };
-};
-
   home.pointerCursor = {
     name = "Bibata-Modern-Amber";
     package = pkgs.bibata-cursors;
