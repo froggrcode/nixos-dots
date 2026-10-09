@@ -8,6 +8,10 @@
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+
+      # Window managers — one module each, see the header comment in each.
+      ./modules/dwm.nix    # main session: dwm + st + dmenu + slstatus
+      ./modules/oxwm.nix   # fallback session (remove this line to drop OXWM)
     ];
 
   # Use the systemd-boot EFI boot loader.
@@ -66,9 +70,6 @@
   # Initializes the core X11 engine
   services.xserver.enable = true;
 
-  # Xfce desktop backend (session/settings daemons, fallback stability)
-  services.xserver.desktopManager.xfce.enable = true;
-
   services.libinput = {
     enable = true;
     touchpad = {
@@ -77,12 +78,11 @@
     };
   };
 
-  # OXWM (Oxidized Window Manager) — TonyBtw's Zig-based tiling WM,
-  # the primary user workspace. Its config lives in ~/.config/oxwm.
-  services.xserver.windowManager.oxwm.enable = true;
+  # Window managers live in ./modules: dwm.nix (main) and oxwm.nix (fallback).
+  # Choose the session at the Ly login screen (left/right arrows).
 
   #--------------------------------------------------------------
-  # Xfce core services & optimizations
+  # Thunar (kept — still your GUI file manager fallback)
   #--------------------------------------------------------------
   # Thunar with archive integration. The plugin list is an option of
   # programs.thunar (there is no services.xfce.thunar). The archive plugin
@@ -93,15 +93,41 @@
     plugins = with pkgs; [ thunar-archive-plugin ];
   };
 
-  # Battery / lid-event management: xfce4-power-manager is already pulled in
-  # by services.xserver.desktopManager.xfce.enable, and there is no separate
-  # services.xfce.xfce4-power-manager option, so nothing extra is needed.
+  # REQUIRED now that the full Xfce desktop isn't enabled: without this,
+  # Thunar has no trash can, can't mount USB drives/network locations, and
+  # "Open With" breaks. services.xserver.desktopManager.xfce.enable used to
+  # pull this in transitively; now Thunar needs it declared directly.
+  services.gvfs.enable = true;
+  programs.dconf.enable = true;
 
-  # Image/video thumbnail generation for Thunar
-  services.tumbler.enable = true;
+  # Battery / lid-event management — now handled directly by systemd/UPower
+  # instead of xfce4-power-manager, which only existed because the full
+  # Xfce desktop was enabled.
+  #
+  # Real suspend on lid close. Previously nothing owned this correctly, so
+  # the screen was just DPMS-blanking and un-blanking itself after a few
+  # seconds — no actual sleep state was ever entered.
+  services.logind.lidSwitch = "suspend";
 
-  # Xfce persistent configuration cache layer (xfconf)
-  programs.xfconf.enable = true;
+  # Real battery/power reporting — needed for your battery-check.sh script
+  # (and for any app that queries battery state over D-Bus).
+  services.upower.enable = true;
+
+  # Lock the screen right before the system actually suspends, so a lid
+  # reopen lands on slock instead of straight back into the session.
+  systemd.services.lock-before-sleep = {
+    description = "Lock screen before suspend";
+    before = [ "sleep.target" ];
+    wantedBy = [ "sleep.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.slock}/bin/slock";
+      User = "artyom";
+    };
+  };
+
+  # services.tumbler.enable (thumbnail generation) and programs.xfconf.enable
+  # (Xfce's settings-storage daemon) are left OUT here on purpose.
 
   # GPU: enables OpenGL/Vulkan for the Ryzen 3700U's Vega iGPU, plus 32-bit
   # support — this is REQUIRED for Steam and most Windows games via Proton,
@@ -243,9 +269,6 @@
   environment.systemPackages = with pkgs; [
     # Core system tools and build pipelines (xclip = native X11 clipboard)
     git gnumake gcc python3 nodejs wget curl htop tmux xclip fastfetch
-
-    # Multimedia keys (volume up/down/mute) across the X11 session
-    xfce4-volumed-pulse
 
     # Cybersecurity analysis — nmap is small/fast enough to keep installed
     # permanently. metasploit and burpsuite moved to on-demand `nix shell`

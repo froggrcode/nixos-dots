@@ -2,11 +2,13 @@
 let
   # Structural map linking layout config profiles directly to home tracking folders
   configs = {
-    oxwm = "oxwm";             # OXWM window manager config folder
+    dwm = "dwm";               # dwm autostart.sh (dwm's own source: nixos/suckless/dwm)
+    oxwm = "oxwm";             # OXWM window manager config folder (fallback)
     kitty = "kitty";           # Kitty terminal style folder
     rofi = "rofi";             # App launcher / picker config
     picom = "picom";           # Picom compositor config folder
     gtk-themes = "gtk-themes"; # DesktopPal97 and future manual theme drops
+    nvim = "nvim";             # Neovim config, ported from tonybanters/nvim
   };
 in
 {
@@ -47,13 +49,14 @@ in
     rofi                           # X11 multi-purpose app launcher and picker
     brightnessctl                  # Actual brightness hardware control used by XF86MonBrightness* binds
     gtk3                           # Provides gtk-launch, used for default-browser keybind
+    pamixer                        # tiny CLI, talks to PipeWire's Pulse-compat layer, a few hundred KB
     playerctl                      # Controls Spotify/browser media (play/pause/next) from keybinds
     picom                          # Compositor
-    feh                            # Wallpaper setter / lightweight image viewer for OXWM
-    dunst                          # Notification daemon (start it only from OXWM autostart to avoid clashing with xfce4-notifyd)
-    xfce4-whiskermenu-plugin       # Whisker Menu — still has to be added to the panel by hand via the panel editor
-	 
-	
+    feh                            # Wallpaper setter / lightweight image viewer (dwm + OXWM)
+    dunst                          # Notification daemon (started from dwm's autostart.sh / OXWM's config)
+    slock                          # Minimal X11 screen locker
+    xautolock                      # Watches idle time, triggers slock on timeout
+
     #---------------------------
     # GTK themes (installed only; pick the active one in Xfce Appearance -> Style)
     #---------------------------
@@ -136,6 +139,14 @@ in
     python3Packages.ipython # nicer interactive REPL than the bare python3 shell
     pyright                 # LSP server for Python
     ruff                    # Extremely fast Python linter/formatter
+
+    #---------------------------
+    # C / Nix / Lua development
+    #---------------------------
+    clang-tools                  # LSP server for C
+    nil                     # LSP server for Nix
+    alejandra                # Nix formatter — nvim's nil_ls config calls this
+    lua-language-server     # LSP server for Lua — used for both nvim config and oxwm's config.lua
   ];
 
   #=====================================
@@ -271,13 +282,51 @@ in
     defaultEditor = false; # micro stays EDITOR/VISUAL for now — flip this later
                             # once the neovim config is actually built out
 
+	sideloadInitLua = true; 
+
     plugins = with pkgs.vimPlugins; [
       plenary-nvim                    # Lua utility library — required dependency for telescope
       telescope-nvim                  # Fuzzy finder over files/buffers/grep/etc inside neovim
       telescope-fzf-native-nvim       # Native C fzf sorter, makes telescope search much faster
       harpoon2                        # Primeagen's fast file-switching plugin (harpoon marks)
       nvim-treesitter.withAllGrammars # Better syntax highlighting/parsing per-language
+
+      # Ported from tonybanters/nvim's plugin-list.lua
+      nvim-web-devicons    # File icons (used by telescope, lualine)
+      nvim-cmp             # Completion engine
+      cmp-nvim-lsp         # Feeds LSP capabilities into nvim-cmp — lsp.lua calls this directly
+      cmp-path             # Path completion source
+      cmp-buffer           # Buffer-word completion source
+      lualine-nvim         # Statusline
+      nvim-highlight-colors # Inline color swatches for hex/rgb/hsl — useful for editing your Kanagawa colors file
+      vim-fugitive         # Git integration
+      undotree             # Visual undo history — bound to <leader>u
+      vim-oscyank          # SSH-safe clipboard yank via OSC52 — Kitty supports this natively
     ];
+  };
+
+  #==========================
+  # BATTERY WATCHER
+  #==========================
+  # Runs ~/dots/config/scripts/battery-check.sh every 2 minutes. The script
+  # itself is yours — check /sys/class/power_supply/*/capacity (or
+  # `upower -i $(upower -e | grep BAT)`) and decide what counts as critical
+  # and what to do about it. This unit only owns the scheduling.
+  systemd.user.services.battery-check = {
+    Unit.Description = "Run custom battery threshold script";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "%h/dots/config/scripts/battery-check.sh";
+    };
+  };
+
+  systemd.user.timers.battery-check = {
+    Unit.Description = "Timer for battery-check";
+    Timer = {
+      OnBootSec = "2m";
+      OnUnitActiveSec = "2m";
+    };
+    Install.WantedBy = [ "timers.target" ];
   };
 
   #==========================
