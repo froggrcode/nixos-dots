@@ -1,18 +1,19 @@
 # Edit this configuration file to define what should be installed on
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
-
-{ config, lib, pkgs, ... }:
-
 {
-  imports =
-    [ # Include the results of the hardware scan.
-      ./hardware-configuration.nix
+  config,
+  lib,
+  pkgs,
+  ...
+}: {
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
 
-      # Window managers — one module each, see the header comment in each.
-      ./modules/dwm.nix    # main session: dwm + st + dmenu + slstatus
-      ./modules/oxwm.nix   # fallback session (remove this line to drop OXWM)
-    ];
+    # Window managers — one module each, see the header comment in each.
+    ./modules/dwm.nix # main session: dwm + st + dmenu + slstatus
+  ];
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
@@ -62,7 +63,7 @@
   networking.hostName = "VDNHk";
 
   # Globally authorizes modern system properties (Flakes and input variables)
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = ["nix-command" "flakes"];
 
   # Allow the system to download unfree proprietary software like Steam
   nixpkgs.config.allowUnfree = true;
@@ -74,11 +75,11 @@
     enable = true;
     touchpad = {
       naturalScrolling = true; # content follows your fingers, like a phone
-      tapping = true;          # optional: tap to click
+      tapping = true; # optional: tap to click
     };
   };
 
-  # Window managers live in ./modules: dwm.nix (main) and oxwm.nix (fallback).
+  # The window manager lives in ./modules/dwm.nix.
   # Choose the session at the Ly login screen (left/right arrows).
 
   #--------------------------------------------------------------
@@ -90,8 +91,12 @@
   # do the work.
   programs.thunar = {
     enable = true;
-    plugins = with pkgs; [ thunar-archive-plugin ];
+    plugins = with pkgs; [thunar-archive-plugin];
   };
+
+  # Lets prebuilt binaries (Zed's downloaded language servers) run on NixOS.
+  # Lets prebuilt binaries run on NixOS
+  programs.nix-ld.enable = true;
 
   # REQUIRED now that the full Xfce desktop isn't enabled: without this,
   # Thunar has no trash can, can't mount USB drives/network locations, and
@@ -111,14 +116,15 @@
 
   # Real battery/power reporting — needed for your battery-check.sh script
   # (and for any app that queries battery state over D-Bus).
-  services.upower.enable = true;
+  # Old line: services.logind.lidSwitch = "suspend";
+  services.logind.settings.Login.HandleLidSwitch = "suspend"; # <-- Fixed here
 
   # Lock the screen right before the system actually suspends, so a lid
   # reopen lands on slock instead of straight back into the session.
   systemd.services.lock-before-sleep = {
     description = "Lock screen before suspend";
-    before = [ "sleep.target" ];
-    wantedBy = [ "sleep.target" ];
+    before = ["sleep.target"];
+    wantedBy = ["sleep.target"];
     serviceConfig = {
       Type = "oneshot";
       ExecStart = "${pkgs.slock}/bin/slock";
@@ -145,7 +151,7 @@
     enable = true;
     alsa.enable = true;
     alsa.support32Bit = true; # 32-bit game audio compatibility
-    pulse.enable = true;      # exposes a Pulse-compatible socket most apps expect
+    pulse.enable = true; # exposes a Pulse-compatible socket most apps expect
   };
 
   # Bluetooth: radio loaded but stays OFF at boot by default — reduces
@@ -206,7 +212,7 @@
 
   # This explicitly overrides the yazi execution call to bundle your variable definitions!
   programs.bash.shellAliases = {
-    yazi = "EDITOR=micro yazi";
+    yazi = "EDITOR=nvim yazi";
   };
 
   # Deploys the ultra-lightweight LY terminal-style user login greeting screen
@@ -220,7 +226,7 @@
     isNormalUser = true; # Identifies this as an interactive human account
     description = "artyom";
     # Group clearances: wheel = admin privileges | vboxusers = running local VMs safely
-    extraGroups = [ "wheel" "networkmanager" "video" "wireshark" "vboxusers" ];
+    extraGroups = ["wheel" "networkmanager" "video" "wireshark" "vboxusers"];
   };
 
   #====================================================================
@@ -268,7 +274,17 @@
   # system software apps made available across your machine globally
   environment.systemPackages = with pkgs; [
     # Core system tools and build pipelines (xclip = native X11 clipboard)
-    git gnumake gcc python3 nodejs wget curl htop tmux xclip fastfetch
+    git
+    gnumake
+    gcc
+    python3
+    nodejs
+    wget
+    curl
+    htop
+    tmux
+    xclip
+    fastfetch
 
     # Cybersecurity analysis — nmap is small/fast enough to keep installed
     # permanently. metasploit and burpsuite moved to on-demand `nix shell`
@@ -280,8 +296,8 @@
     google-chrome
 
     # Steam / gaming quality-of-life
-    protontricks   # run winetricks against a specific Proton prefix (fixes many game-specific issues)
-    mangohud       # in-game FPS/performance overlay
-    protonup-qt    # GUI tool to download/manage GE-Proton versions into Steam's compat tools
+    protontricks # run winetricks against a specific Proton prefix (fixes many game-specific issues)
+    mangohud # in-game FPS/performance overlay
+    protonup-qt # GUI tool to download/manage GE-Proton versions into Steam's compat tools
   ];
 }

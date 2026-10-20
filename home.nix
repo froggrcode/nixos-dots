@@ -1,17 +1,22 @@
-{ config, pkgs, inputs, ... }:
-let
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}: let
   # Structural map linking layout config profiles directly to home tracking folders
   configs = {
-    dwm = "dwm";               # dwm autostart.sh (dwm's own source: nixos/suckless/dwm)
-    oxwm = "oxwm";             # OXWM window manager config folder (fallback)
-    kitty = "kitty";           # Kitty terminal style folder
-    rofi = "rofi";             # App launcher / picker config
-    picom = "picom";           # Picom compositor config folder
+    dwm = "dwm"; # dwm autostart.sh (dwm's own source: nixos/suckless/dwm)
+    eww = "eww"; # eww control panel (eww.yuck + eww.scss)
+    colors = "colors"; # shared palette (kanagawa_hybrid.lua), read by the nvim theme
+    kitty = "kitty"; # Kitty terminal style folder
+    rofi = "rofi"; # App launcher / picker config
+    picom = "picom"; # Picom compositor config folder
     gtk-themes = "gtk-themes"; # DesktopPal97 and future manual theme drops
-    nvim = "nvim";             # Neovim config, ported from tonybanters/nvim
+    nvim = "nvim"; # Neovim config, ported from tonybanters/nvim
+    micro = "micro"; #micro term editor
   };
-in
-{
+in {
   # Identity settings — this MUST match directly the username used inside the flake!
   home.username = "artyom";
   home.homeDirectory = "/home/artyom";
@@ -45,17 +50,17 @@ in
     #---------------------------
     # Desktop shell / appearance
     #---------------------------
-    kitty                          # GPU accelerated terminal emulator (supports images in terminal)
-    rofi                           # X11 multi-purpose app launcher and picker
-    brightnessctl                  # Actual brightness hardware control used by XF86MonBrightness* binds
-    gtk3                           # Provides gtk-launch, used for default-browser keybind
-    pamixer                        # tiny CLI, talks to PipeWire's Pulse-compat layer, a few hundred KB
-    playerctl                      # Controls Spotify/browser media (play/pause/next) from keybinds
-    picom                          # Compositor
-    feh                            # Wallpaper setter / lightweight image viewer (dwm + OXWM)
-    dunst                          # Notification daemon (started from dwm's autostart.sh / OXWM's config)
-    slock                          # Minimal X11 screen locker
-    xautolock                      # Watches idle time, triggers slock on timeout
+    kitty # GPU accelerated terminal emulator (supports images in terminal)
+    rofi # X11 multi-purpose app launcher and picker
+    brightnessctl # Actual brightness hardware control used by XF86MonBrightness* binds
+    gtk3 # Provides gtk-launch, used for default-browser keybind
+    pamixer # tiny CLI, talks to PipeWire's Pulse-compat layer, a few hundred KB
+    playerctl # Controls Spotify/browser media (play/pause/next) from keybinds
+    picom # Compositor
+    feh # Wallpaper setter / lightweight image viewer (used by dwm autostart.sh)
+    dunst # Notification daemon (started from dwm's autostart.sh)
+    slock # Minimal X11 screen locker
+    xautolock # Watches idle time, triggers slock on timeout
 
     #---------------------------
     # GTK themes (installed only; pick the active one in Xfce Appearance -> Style)
@@ -71,35 +76,34 @@ in
     # so it can't be used for Window Manager -> Style (Gruvbox handles that).
     (catppuccin-gtk.override {
       variant = "mocha";
-      accents = [ "blue" ];
+      accents = ["blue"];
     })
 
     #---------------------------
     # Screenshots / recording
     #---------------------------
-    maim                           # Screenshot capture
-    slop                           # Region selection used by maim -s and ffmpeg region recording
-    ffmpeg                         # Screen recording via x11grab
+    maim # Screenshot capture
+    slop # Region selection used by maim -s and ffmpeg region recording
+    ffmpeg # Screen recording via x11grab
 
     #---------------------------
     # Editors
     #---------------------------
-    micro         # Simple terminal editor, kept as system-wide EDITOR/VISUAL
-                  # (neovim is configured separately below via programs.neovim)
+    micro # Simple terminal editor, kept as system-wide EDITOR/VISUAL
+    # (neovim is configured separately below via programs.neovim)
 
     #---------------------------
     # File management
     #---------------------------
-    yazi          # Terminal file manager, daily driver
-    thunar        # GUI file manager — fallback for drag-and-drop, USB drives,
-                  # or anything genuinely awkward to do from a TUI
+    yazi # Terminal file manager, daily driver
+    thunar # GUI file manager — fallback for drag-and-drop, USB drives,
+    # or anything genuinely awkward to do from a TUI
 
     #---------------------------
     # GUI daily drivers
     #---------------------------
-    zed-editor    # GUI IDE
     discord
-    rmpc       # Removed spotify for this
+    rmpc # Removed spotify for this
 
     #---------------------------
     # Browsers
@@ -110,18 +114,32 @@ in
     #---------------------------
     # Reading
     #---------------------------
-    # Terminal EPUB/PDF reader — attribute name confirmed via `nix flake show`
-    inputs.bookokrat.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # EPUB/PDF/comic reader with highlights and notes. It is a WebKitGTK
+    # app, so it uses more memory than a terminal reader while it is open.
+    readest
+    calibre
+
+    #---------------------------
+    # Control panel (config: ~/dots/config/eww) — keeps the dwm bar clean
+    #---------------------------
+    eww # pop-up panel: volume, brightness, wifi, bluetooth, power
+
+    #---------------------------
+    # Content creation
+    #---------------------------
+    kdePackages.kdenlive # video editor
+    audacity # audio editor
+    obs-studio # screen recording / streaming
 
     #---------------------------
     # Shell quality-of-life: fuzzy search, better output, smarter navigation
     #---------------------------
-    fzf           # Fuzzy finder — powers reverse history search, file picking, etc.
-    ripgrep       # Fast recursive text search (used by fzf, telescope, and neovim pickers)
-    fd            # Fast, friendlier alternative to `find`
-    bat           # `cat` with syntax highlighting and line numbers
-    eza           # Modern replacement for `ls`, with color and icons
-    zoxide        # Adds a fuzzy `z` jump command, doesn't touch real `cd`
+    fzf # Fuzzy finder — powers reverse history search, file picking, etc.
+    ripgrep # Fast recursive text search (used by fzf, telescope, and neovim pickers)
+    fd # Fast, friendlier alternative to `find`
+    bat # `cat` with syntax highlighting and line numbers
+    eza # Modern replacement for `ls`, with color and icons
+    zoxide # Adds a fuzzy `z` jump command, doesn't touch real `cd`
 
     #---------------------------
     # Rust development
@@ -129,49 +147,36 @@ in
     rustc
     cargo
     rust-analyzer # LSP server — this is what neovim's future LSP config will talk to
-    clippy        # Rust linter
-    rustfmt       # Rust auto-formatter
+    clippy # Rust linter
+    rustfmt # Rust auto-formatter
 
     #---------------------------
     # Python development
     #---------------------------
     python3Packages.pip
     python3Packages.ipython # nicer interactive REPL than the bare python3 shell
-    pyright                 # LSP server for Python
-    ruff                    # Extremely fast Python linter/formatter
+    pyright # LSP server for Python
+    ruff # Extremely fast Python linter/formatter
 
     #---------------------------
     # C / Nix / Lua development
     #---------------------------
-    clang-tools                  # LSP server for C
-    nil                     # LSP server for Nix
-    alejandra                # Nix formatter — nvim's nil_ls config calls this
-    lua-language-server     # LSP server for Lua — used for both nvim config and oxwm's config.lua
+    clang-tools # LSP server for C
+    nil # LSP server for Nix
+    alejandra # Nix formatter — nvim's nil_ls config calls this
+    lua-language-server # LSP server for Lua — used for the nvim config
   ];
 
   #=====================================
-  # DEFAULT APPLICATIONS & DESKTOP ENTRIES
+  # DEFAULT APPLICATIONS
   #=====================================
-  # bookokrat ships no .desktop file of its own (it's a TUI tool, not meant
-  # to be launched from a GUI menu by default) — this creates one so it
-  # shows up in rofi, and registers it as the system default for EPUBs.
-  # Kitty is forced into an isolated, clean mono font layout for reading.
-  # The font argument is double-quoted because .desktop Exec lines do not
-  # understand single quotes; %f passes the opened file through to bookokrat.
-  xdg.desktopEntries.bookokrat = {
-    name = "Bookokrat";
-    genericName = "EPUB/PDF Reader";
-    comment = "Terminal EPUB/PDF reader";
-    exec = "kitty -o \"font_family=JetBrainsMono Nerd Font\" -o font_size=13 bookokrat %f";
-    terminal = false; # already wrapped in kitty ourselves — launcher shouldn't
-                       # also try to open its own terminal around it
-    categories = [ "Utility" "Office" ];
-  };
-
+  # Readest ships its own .desktop file; this only makes it the default for
+  # EPUBs. If the file name below is wrong, find the real one with:
+  #   ls /etc/profiles/per-user/$USER/share/applications | grep -i readest
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {
-      "application/epub+zip" = "bookokrat.desktop";
+      "application/epub+zip" = "readest.desktop";
     };
   };
 
@@ -231,6 +236,10 @@ in
       ll = "eza -la --icons=always";
       cat = "bat";
       find = "fd";
+      v = "nvim";
+      cdwm = "v ~/dots/nixos/suckless/dwm/config.h";
+      nixos = "z nixos";
+      reb = "sudo nixos-rebuild --flake ~/dots/nixos#VDNHk";
       # cd left untouched — use `z` directly for fuzzy jumps via zoxide
 
       # Cybersecurity tools — run on-demand via nix shell rather than kept
@@ -238,7 +247,7 @@ in
       # subsequent runs are fast. See configuration.nix for the packages
       # this replaces.
       metasploit = "nix shell nixpkgs#metasploit --command msfconsole";
-      burpsuite  = "nix shell nixpkgs#burpsuite --command burpsuite";
+      burpsuite = "nix shell nixpkgs#burpsuite --command burpsuite";
     };
   };
 
@@ -257,7 +266,7 @@ in
       size = 11;
     };
   };
-  
+
   home.pointerCursor = {
     name = "Bibata-Modern-Amber";
     package = pkgs.bibata-cursors;
@@ -280,28 +289,40 @@ in
   programs.neovim = {
     enable = true;
     defaultEditor = false; # micro stays EDITOR/VISUAL for now — flip this later
-                            # once the neovim config is actually built out
+    # once the neovim config is actually built out
 
-	sideloadInitLua = true; 
+    sideloadInitLua = true;
 
     plugins = with pkgs.vimPlugins; [
-      plenary-nvim                    # Lua utility library — required dependency for telescope
-      telescope-nvim                  # Fuzzy finder over files/buffers/grep/etc inside neovim
-      telescope-fzf-native-nvim       # Native C fzf sorter, makes telescope search much faster
-      harpoon2                        # Primeagen's fast file-switching plugin (harpoon marks)
+      plenary-nvim # Lua utility library — required dependency for telescope
+      telescope-nvim # Fuzzy finder over files/buffers/grep/etc inside neovim
+      telescope-fzf-native-nvim # Native C fzf sorter, makes telescope search much faster
+      harpoon2 # Primeagen's fast file-switching plugin (harpoon marks)
       nvim-treesitter.withAllGrammars # Better syntax highlighting/parsing per-language
-
+      kanagawa-nvim
+      gruvbox-material-nvim
+      (pkgs.vimUtils.buildVimPlugin {
+        pname = "vesper-nvim";
+        version = "main";
+        src = pkgs.fetchFromGitHub {
+          owner = "datsfilipe";
+          repo = "vesper.nvim";
+          rev = "main";
+          hash = "sha256-Tx621yTfTu3dLctXKPaJy6rZn2YvWP8eFAJoVvEeR/c=";
+        };
+        nvimSkipModules = ["init"]; # skip the require-check module that fails
+      })
       # Ported from tonybanters/nvim's plugin-list.lua
-      nvim-web-devicons    # File icons (used by telescope, lualine)
-      nvim-cmp             # Completion engine
-      cmp-nvim-lsp         # Feeds LSP capabilities into nvim-cmp — lsp.lua calls this directly
-      cmp-path             # Path completion source
-      cmp-buffer           # Buffer-word completion source
-      lualine-nvim         # Statusline
+      nvim-web-devicons # File icons (used by telescope, lualine)
+      nvim-cmp # Completion engine
+      cmp-nvim-lsp # Feeds LSP capabilities into nvim-cmp — lsp.lua calls this directly
+      cmp-path # Path completion source
+      cmp-buffer # Buffer-word completion source
+      lualine-nvim # Statusline
       nvim-highlight-colors # Inline color swatches for hex/rgb/hsl — useful for editing your Kanagawa colors file
-      vim-fugitive         # Git integration
-      undotree             # Visual undo history — bound to <leader>u
-      vim-oscyank          # SSH-safe clipboard yank via OSC52 — Kitty supports this natively
+      vim-fugitive # Git integration
+      undotree # Visual undo history — bound to <leader>u
+      vim-oscyank # SSH-safe clipboard yank via OSC52 — Kitty supports this natively
     ];
   };
 
@@ -326,16 +347,18 @@ in
       OnBootSec = "2m";
       OnUnitActiveSec = "2m";
     };
-    Install.WantedBy = [ "timers.target" ];
+    Install.WantedBy = ["timers.target"];
   };
 
   #==========================
   # AUTOMATIC SYMLINK MAPPER
   #==========================
-  xdg.configFile = builtins.mapAttrs (name: subpath: {
-    source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/config/${subpath}";
-    recursive = true;
-  }) configs;
+  xdg.configFile =
+    builtins.mapAttrs (name: subpath: {
+      source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/config/${subpath}";
+      recursive = true;
+    })
+    configs;
 
   home.stateVersion = "26.05";
 }

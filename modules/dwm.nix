@@ -17,13 +17,16 @@
 #     records it as an embedded repo and the files never reach the flake.
 #   * Do NOT also put dwm/st/dmenu in environment.systemPackages or
 #     home.packages: the stock build would shadow ours.
-{ config, lib, pkgs, ... }:
-
-let
-  dwm      = pkgs.dwm.overrideAttrs      { src = ../suckless/dwm; };
-  st       = pkgs.st.overrideAttrs       { src = ../suckless/st; };
-  dmenu    = pkgs.dmenu.overrideAttrs    { src = ../suckless/dmenu; };
-  slstatus = pkgs.slstatus.overrideAttrs { src = ../suckless/slstatus; };
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
+  dwm = pkgs.dwm.overrideAttrs {src = ../suckless/dwm;};
+  st = pkgs.st.overrideAttrs {src = ../suckless/st;};
+  dmenu = pkgs.dmenu.overrideAttrs {src = ../suckless/dmenu;};
+  slstatus = pkgs.slstatus.overrideAttrs {src = ../suckless/slstatus;};
 
   # Session launcher. The stock services.xserver.windowManager.dwm module only
   # runs `dwm &` with no autostart hook, so we start dwm through this small
@@ -34,13 +37,14 @@ let
     if [ -x "$HOME/.config/dwm/autostart.sh" ]; then
       "$HOME/.config/dwm/autostart.sh" &
     fi
-    exec ${dwm}/bin/dwm
+    exec dwm
   '';
 
   # Login-manager (Ly) entry for the wrapper above. providedSessions tells
   # NixOS which session names this package contributes.
-  dwmSession = pkgs.runCommand "dwm-session"
-    { passthru.providedSessions = [ "dwm" ]; }
+  dwmSession =
+    pkgs.runCommand "dwm-session"
+    {passthru.providedSessions = ["dwm"];}
     ''
       mkdir -p $out/share/xsessions
       cat > $out/share/xsessions/dwm.desktop <<EOF
@@ -51,14 +55,13 @@ let
       Type=Application
       EOF
     '';
-in
-{
-  services.displayManager.sessionPackages = [ dwmSession ];
+in {
+  services.displayManager.sessionPackages = [dwmSession];
 
   environment.systemPackages = [
-    dwm       # on PATH too: `pkill dwm` / quick checks
-    st        # tiny terminal (kitty stays installed for bookokrat's images)
-    dmenu     # launcher
-    slstatus  # status bar text, started from autostart.sh
+    dwm # on PATH too: `pkill dwm` / quick checks
+    st # tiny terminal (kitty stays installed for bookokrat's images)
+    dmenu # launcher
+    slstatus # status bar text, started from autostart.sh
   ];
 }

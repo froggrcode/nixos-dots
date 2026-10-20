@@ -1,0 +1,12 @@
+# Leftovers from building/patching by hand. If these get committed, the Nix
+# build can link stale objects instead of compiling your changes.
+*.o
+*.orig
+*.rej
+compile_commands.json
+.cache/
+/dwm/dwm
+/st/st
+/dmenu/dmenu
+/dmenu/stest
+/slstatus/slstatus

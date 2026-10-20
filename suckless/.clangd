@@ -1,0 +1,15 @@
+# Parse suckless sources as plain C, not clangd's Objective-C++ guess.
+CompileFlags:
+  Add: [-xc, -std=c99, -D_DEFAULT_SOURCE]
+
+---
+# config.h is #included in the middle of dwm.c, so these names look
+# undefined when it is opened alone. Hide only those false alarms, and
+# only in config.h files; real syntax errors still show.
+If:
+  PathMatch: .*/config\.h
+Diagnostics:
+  Suppress:
+    - unknown_typename      # Rule, Layout, Key ...
+    - undeclared_var_use    # SchemeNorm, NULL, XF86XK_* ...
+    - pp_file_not_found     # the X11/XF86keysym.h include

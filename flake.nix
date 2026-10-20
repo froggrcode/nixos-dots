@@ -11,13 +11,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # TUI epub reader ships its own flake, so we pull it directly
-    # instead of repackaging it by hand
-    bookokrat = {
-      url = "github:bugzmanov/bookokrat";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # Helium browser — also ships its own flake
     heliumnix = {
       url = "git+https://codeberg.org/rozodru/heliumnix.git";
@@ -38,7 +31,7 @@
             home-manager.useUserPackages = true;
 
             # Pass the whole `inputs` set through to home.nix, so any flake
-            # input (bookokrat, heliumnix, and whatever gets added later) is
+            # input (heliumnix, and whatever gets added later) is
             # reachable there as `inputs.<name>` without touching this line
             # again every time a new package-flake gets added.
             home-manager.extraSpecialArgs = { inherit inputs; };
@@ -48,5 +41,20 @@
         ];
       };
     };
+
+    # `nix develop .#suckless` (run in ~/dots/nixos) gives a shell with
+    # everything needed to build dwm/st/dmenu/slstatus by hand: compiler,
+    # X11 libs, pkg-config. Handy for a quick `make` compile check.
+    devShells.x86_64-linux.suckless =
+      let pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      in pkgs.mkShell {
+        # reuse the build inputs of the stock packages, so library names
+        # can never go stale
+        inputsFrom = [ pkgs.dwm pkgs.st pkgs.dmenu pkgs.slstatus ];
+        packages = with pkgs; [
+          harfbuzz  # needed by some st patches (ligatures)
+          bear      # `bear -- make` writes compile_commands.json for clangd
+        ];
+      };
   };
 }
