@@ -165,6 +165,7 @@ in {
     nil # LSP server for Nix
     alejandra # Nix formatter — nvim's nil_ls config calls this
     lua-language-server # LSP server for Lua — used for the nvim config
+    nix-search-tv
   ];
 
   #=====================================
@@ -235,11 +236,11 @@ in {
       ls = "eza --icons=always";
       ll = "eza -la --icons=always";
       cat = "bat";
-      find = "fd";
       v = "nvim";
       cdwm = "v ~/dots/nixos/suckless/dwm/config.h";
-      nixos = "z nixos";
-      reb = "sudo nixos-rebuild --flake ~/dots/nixos#VDNHk";
+      nixsw = "git -C ~/dots/nixos/ add -A && sudo nixos-rebuild --flake ~/dots/nixos#VDNHk";
+      dwmr = "git -C ~/dots/nixos add -A && sudo nixos-rebuild test --flake ~/dots/nixos#VDNHk && pkill -HUP -x dwm";
+      ns = "nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history";
       # cd left untouched — use `z` directly for fuzzy jumps via zoxide
 
       # Cybersecurity tools — run on-demand via nix shell rather than kept
@@ -266,15 +267,15 @@ in {
       size = 11;
     };
   };
-
-  home.pointerCursor = {
-    name = "Bibata-Modern-Amber";
-    package = pkgs.bibata-cursors;
-    size = 16;
-    enable = true;
-    gtk.enable = true;
-    x11.enable = true; # covers XWayland apps (Steam, some older tools) too
-  };
+  #
+  # home.pointerCursor = {
+  #   name = "Bibata-Modern-Amber";
+  #   package = pkgs.bibata-cursors;
+  #   size = 16;
+  #   enable = true;
+  #   gtk.enable = true;
+  #   x11.enable = true; # covers XWayland apps (Steam, some older tools) too
+  # };
 
   #=========================================================================
   # NEOVIM — SCAFFOLDING FOR A FUTURE PRIMEAGEN-STYLE SETUP
@@ -300,7 +301,25 @@ in {
       harpoon2 # Primeagen's fast file-switching plugin (harpoon marks)
       nvim-treesitter.withAllGrammars # Better syntax highlighting/parsing per-language
       kanagawa-nvim
-      gruvbox-material-nvim
+      everforest
+      tokyonight-nvim
+      
+      # Gruvbox Material — configured explicitly for Dark & Hard variants
+      {
+        plugin = gruvbox-material;
+        type = "lua";
+        config = ''
+          -- 1. Set the background to dark mode
+          vim.o.background = "dark"
+
+          -- 2. Select the 'hard' contrast variant 
+          vim.g.gruvbox_material_background = "hard"
+
+          -- 3. Load the colorscheme
+          vim.cmd("colorscheme gruvbox-material")
+        '';
+      }
+
       (pkgs.vimUtils.buildVimPlugin {
         pname = "vesper-nvim";
         version = "main";
@@ -312,6 +331,7 @@ in {
         };
         nvimSkipModules = ["init"]; # skip the require-check module that fails
       })
+      
       # Ported from tonybanters/nvim's plugin-list.lua
       nvim-web-devicons # File icons (used by telescope, lualine)
       nvim-cmp # Completion engine
