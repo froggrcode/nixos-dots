@@ -5,6 +5,11 @@
 
 /* appearance */
 static const unsigned int borderpx  = 1;        /* border pixel of windows */
+static const unsigned int gappih    = 10;  /* inner gap, horizontal */
+static const unsigned int gappiv    = 10;  /* inner gap, vertical */
+static const unsigned int gappoh    = 10;  /* outer gap, horizontal */
+static const unsigned int gappov    = 10;  /* outer gap, vertical */
+static int smartgaps                = 0;   /* 1 = no outer gap with a single window */
 static const unsigned int snap      = 32;       /* snap pixel */
 static const int showbar            = 1;        /* 0 means no bar */
 static const int topbar             = 1;        /* 0 means bottom bar */
@@ -16,11 +21,16 @@ static const char col_gray3[]       = "#a0a0a0";
 static const char col_gray4[]       = "#eeeeee";
 static const char col_cyan[]        = "#626983";
 static const char col_green[]       = "#6a9589";
-static const char col_green2[]       = "#bfde54";
+static const char col_green2[]      = "#bfde54";
+static const char col_bar_bg[]      = "#28341c"; // Deep forest olive green
+static const char col_bar_variant[] = "#1b2413"; // Darker army green variant for inactive tags
+static const char col_yellow_txt[]  = "#e6c384"; // Warm yellowish carp gold text
+static const char col_active_bg[]   = "#415430"; // Brighter moss green for the selected workspace
+
 static const char *colors[][3]      = {
-	/*               fg         bg         border   */
-	[SchemeNorm] = { col_gray3, col_gray1, col_gray2 },
-	[SchemeSel]  = { col_green2, col_gray1,  col_green2},
+    /*               fg              bg              border   */
+    [SchemeNorm] = { col_yellow_txt, col_bar_bg,      col_bar_variant }, // Standard layout info
+    [SchemeSel]  = { col_yellow_txt, col_active_bg,   col_active_bg   }, // Highlighted tag block
 };
 
 /* tagging */
@@ -42,6 +52,9 @@ static const int nmaster     = 1;    /* number of clients in master area */
 static const int resizehints = 1;    /* 1 means respect size hints in tiled resizals */
 static const int lockfullscreen = 1; /* 1 will force focus on the fullscreen window */
 static const int refreshrate = 120;  /* refresh rate (per second) for client move/resize */
+
+#define FORCE_VSPLIT 1  /* nrowgrid: two clients always split vertically */
+#include "vanitygaps.c"
 
 static const Layout layouts[] = {
 	/* symbol     arrange function */
@@ -135,7 +148,18 @@ static const Key keys[] = {
 	TAGKEYS(                        XK_8,                      7)
 	TAGKEYS(                        XK_9,                      8)
 	{ MODKEY|ShiftMask,             XK_q,      quit,           {0} },
-    { MODKEY|ControlMask|ShiftMask, XK_q,      quit,           {1} },
+	{ MODKEY|ControlMask|ShiftMask, XK_q,      quit,           {1} },
+
+	/* --- VANITYGAPS: Super+Alt+key. u = all gaps, i = inner, o = outer;
+	 * add Shift to shrink. 0 toggles gaps, Shift+0 resets them. --- */
+	{ MODKEY|Mod1Mask,              XK_u,      incrgaps,       {.i = +1 } },
+	{ MODKEY|Mod1Mask|ShiftMask,    XK_u,      incrgaps,       {.i = -1 } },
+	{ MODKEY|Mod1Mask,              XK_i,      incrigaps,      {.i = +1 } },
+	{ MODKEY|Mod1Mask|ShiftMask,    XK_i,      incrigaps,      {.i = -1 } },
+	{ MODKEY|Mod1Mask,              XK_o,      incrogaps,      {.i = +1 } },
+	{ MODKEY|Mod1Mask|ShiftMask,    XK_o,      incrogaps,      {.i = -1 } },
+	{ MODKEY|Mod1Mask,              XK_0,      togglegaps,     {0} },
+	{ MODKEY|Mod1Mask|ShiftMask,    XK_0,      defaultgaps,    {0} },
 };
 
 /* button definitions */
