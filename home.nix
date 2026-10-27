@@ -238,7 +238,7 @@ in {
       cat = "bat";
       v = "nvim";
       cdwm = "v ~/dots/nixos/suckless/dwm/config.h";
-      nixsw = "git -C ~/dots/nixos/ add -A && sudo nixos-rebuild --flake ~/dots/nixos#VDNHk";
+      nixsw = "git -C ~/dots/nixos/ add -A && sudo nixos-rebuild switch --flake ~/dots/nixos#VDNHk";
       dwmr = "git -C ~/dots/nixos add -A && sudo nixos-rebuild test --flake ~/dots/nixos#VDNHk && pkill -HUP -x dwm";
       ns = "nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history";
       # cd left untouched — use `z` directly for fuzzy jumps via zoxide
@@ -303,7 +303,7 @@ in {
       kanagawa-nvim
       everforest
       tokyonight-nvim
-      
+
       # Gruvbox Material — configured explicitly for Dark & Hard variants
       {
         plugin = gruvbox-material;
@@ -312,7 +312,7 @@ in {
           -- 1. Set the background to dark mode
           vim.o.background = "dark"
 
-          -- 2. Select the 'hard' contrast variant 
+          -- 2. Select the 'hard' contrast variant
           vim.g.gruvbox_material_background = "hard"
 
           -- 3. Load the colorscheme
@@ -331,7 +331,7 @@ in {
         };
         nvimSkipModules = ["init"]; # skip the require-check module that fails
       })
-      
+
       # Ported from tonybanters/nvim's plugin-list.lua
       nvim-web-devicons # File icons (used by telescope, lualine)
       nvim-cmp # Completion engine
@@ -382,3 +382,4 @@ in {
 
   home.stateVersion = "26.05";
 }
+
