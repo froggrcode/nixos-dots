@@ -24,7 +24,7 @@
 
   # NOTE: still unset. Not urgent, but worth setting once so logs/timestamps
   # (like the journalctl ones we've been reading) are correct.
-  time.timeZone = "Argentina/Mendoza";
+  time.timeZone = "America/Argentina/Mendoza";
 
   system.stateVersion = "26.05"; # Did you read the comment?
 
@@ -112,25 +112,18 @@
   # Real suspend on lid close. Previously nothing owned this correctly, so
   # the screen was just DPMS-blanking and un-blanking itself after a few
   # seconds — no actual sleep state was ever entered.
-  services.logind.lidSwitch = "suspend";
+  services.logind.settings.Login.HandleLidSwitch = "suspend";
 
-  # Real battery/power reporting — needed for your battery-check.sh script
-  # (and for any app that queries battery state over D-Bus).
-  # Old line: services.logind.lidSwitch = "suspend";
-  services.logind.settings.Login.HandleLidSwitch = "suspend"; # <-- Fixed here
-
-  # Lock the screen right before the system actually suspends, so a lid
-  # reopen lands on slock instead of straight back into the session.
-  systemd.services.lock-before-sleep = {
-    description = "Lock screen before suspend";
-    before = ["sleep.target"];
-    wantedBy = ["sleep.target"];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${pkgs.slock}/bin/slock";
-      User = "artyom";
-    };
-  };
+  # slock must be installed through this module: it needs a setuid wrapper
+  # to read your password hash, which the plain package from home.packages
+  # cannot have on NixOS (the store is read-only and cannot hold setuid
+  # files). Without the wrapper slock either refuses to start or, when run
+  # with sudo, checks ROOT's password instead of yours.
+  #
+  # Locking before suspend/lid close is done inside your session by xss-lock
+  # (see ~/dots/config/dwm/autostart.sh): a system service has no access to
+  # your X display, so it cannot lock the screen.
+  programs.slock.enable = true;
 
   # services.tumbler.enable (thumbnail generation) and programs.xfconf.enable
   # (Xfce's settings-storage daemon) are left OUT here on purpose.

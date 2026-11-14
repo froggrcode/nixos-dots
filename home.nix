@@ -59,9 +59,11 @@ in {
     picom # Compositor
     feh # Wallpaper setter / lightweight image viewer (used by dwm autostart.sh)
     dunst # Notification daemon (started from dwm's autostart.sh)
-    slock # Minimal X11 screen locker
+    # (slock itself comes from programs.slock in configuration.nix: it needs
+    # a setuid wrapper)
     xautolock # Watches idle time, triggers slock on timeout
-
+    xss-lock # Locks before suspend / lid close and on `loginctl lock-session`
+    mpc # CLI for MPD: slstatus uses it to show the current song
     #---------------------------
     # GTK themes (installed only; pick the active one in Xfce Appearance -> Style)
     #---------------------------
@@ -382,4 +384,3 @@ in {
 
   home.stateVersion = "26.05";
 }
-

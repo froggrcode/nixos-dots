@@ -5,10 +5,10 @@
 
 /* appearance */
 static const unsigned int borderpx  = 1;        /* border pixel of windows */
-static const unsigned int gappih    = 5;  /* inner gap, horizontal */
-static const unsigned int gappiv    = 5;  /* inner gap, vertical */
-static const unsigned int gappoh    = 5;  /* outer gap, horizontal */
-static const unsigned int gappov    = 5;  /* outer gap, vertical */
+static const unsigned int gappih    = 0;  /* inner gap, horizontal */
+static const unsigned int gappiv    = 0;  /* inner gap, vertical */
+static const unsigned int gappoh    = 0;  /* outer gap, horizontal */
+static const unsigned int gappov    = 0;  /* outer gap, vertical */
 static int smartgaps                = 1;   /* 1 = no outer gap with a single window */
 static const unsigned int snap      = 32;       /* snap pixel */
 static const int showbar            = 1;        /* 0 means no bar */
@@ -23,11 +23,11 @@ static const char col_cyan[]        = "#005577";
 static const char col_in1[]         = "#101010";
 static const char col_in2[]         = "#262626";
 static const char col_in3[]         = "#E4E4E4";
-static const char col_acc[]         = "#5FA5A8";
+static const char col_acc[]         = "#9fe044";
 static const char *colors[][3]      = {
 	/*               fg         bg         border   */
-	[SchemeNorm] = { col_in1, col_acc, col_in2 },
-	[SchemeSel]  = { col_in3, col_in1,  col_acc  },
+	[SchemeNorm] = { col_in3, col_in1, col_in2 },
+	[SchemeSel]  = { col_in1, col_acc,  col_acc  },
 };
 
 /* tagging */
@@ -80,10 +80,12 @@ static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() 
 static const char *dmenucmd[] = { "dmenu_run", "-m", dmenumon, "-fn", dmenufont, "-nb", col_in1, "-nf", col_gray3, "-sb", col_acc, "-sf", col_in3, NULL };
 static const char *termcmd[]   = { "st", NULL };
 static const char *kittycmd[]  = { "kitty", NULL };   /* kitty stays next to st: GPU rendering, images */
+static const char *steammenu[] = { "sh", "-c", "$HOME/.config/dwm/steam-menu.sh", NULL };
 static const char *lockcmd[]   = { "slock", NULL };
-static const char *volup[]     = { "pamixer", "-i", "5", NULL };
-static const char *voldown[]   = { "pamixer", "-d", "5", NULL };
-static const char *volmute[]   = { "pamixer", "-t", NULL };
+/* change the volume, then tell slstatus to redraw (SIGUSR1): no restart, no flicker */
+static const char *volup[]     = { "sh", "-c", "pamixer -i 5; pkill -USR1 -x slstatus", NULL };
+static const char *voldown[]   = { "sh", "-c", "pamixer -d 5; pkill -USR1 -x slstatus", NULL };
+static const char *volmute[]   = { "sh", "-c", "pamixer -t; pkill -USR1 -x slstatus", NULL };
 static const char *brup[]      = { "brightnessctl", "set", "5%+", NULL };
 static const char *brdown[]    = { "brightnessctl", "set", "5%-", NULL };
 static const char *playpause[] = { "playerctl", "play-pause", NULL };
@@ -105,7 +107,8 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_p,      spawn,          {.v = panelcmd } },
 	{ MODKEY,                       XK_b, spawn,               {.v = helium } },
 	{ MODKEY|ShiftMask,             XK_l,      spawn,          {.v = lockcmd } },
-	{ 0,                            XK_Print,  spawn,          {.v = shotcmd } },
+	{ MODKEY,                       XK_g,      spawn,          {.v = steammenu } },
+    { 0,                            XK_Print,  spawn,          {.v = shotcmd } },
 	{ 0,                            XF86XK_AudioRaiseVolume,  spawn, {.v = volup } },
 	{ 0,                            XF86XK_AudioLowerVolume,  spawn, {.v = voldown } },
 	{ 0,                            XF86XK_AudioMute,         spawn, {.v = volmute } },
