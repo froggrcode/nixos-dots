@@ -123,8 +123,15 @@
   # Locking before suspend/lid close is done inside your session by xss-lock
   # (see ~/dots/config/dwm/autostart.sh): a system service has no access to
   # your X display, so it cannot lock the screen.
-  programs.slock.enable = true;
-
+  # slock built from our own source (suckless/slock) with the blur patch.
+  # Still goes through programs.slock, so it keeps the setuid wrapper.
+  programs.slock = {
+    enable = true;
+    package = pkgs.slock.overrideAttrs (old: {
+      src = ./suckless/slock;
+      buildInputs = (old.buildInputs or []) ++ [pkgs.imlib2];
+    });
+  };
   # services.tumbler.enable (thumbnail generation) and programs.xfconf.enable
   # (Xfce's settings-storage daemon) are left OUT here on purpose.
 
