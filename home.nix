@@ -254,10 +254,15 @@ in {
     enable = true;
     settings = {
       user = {
-        name = "artyom";
-        email = "artyom@vdnhk.local";
+        name = "froggrcode";
+        email = "140923756+froggrcode@users.noreply.github.com";
       };
     };
+  };
+
+  programs.gh = {
+    enable = true;
+    gitCredentialHelper.enable = true; # lets git push use the token gh stored
   };
 
   programs.fzf = {
