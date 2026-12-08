@@ -23,7 +23,10 @@
   pkgs,
   ...
 }: let
-  dwm = pkgs.dwm.overrideAttrs {src = ../suckless/dwm;};
+  dwm = pkgs.dwm.overrideAttrs (old: {
+    src = ../suckless/dwm;
+    buildInputs = (old.buildInputs or []) ++ [(pkgs.libxcursor or pkgs.xorg.libXcursor)];
+  });
   st = pkgs.st.overrideAttrs {src = ../suckless/st;};
   dmenu = pkgs.dmenu.overrideAttrs {src = ../suckless/dmenu;};
   slstatus = pkgs.slstatus.overrideAttrs {src = ../suckless/slstatus;};
@@ -37,6 +40,8 @@
     if [ -x "$HOME/.config/dwm/autostart.sh" ]; then
       "$HOME/.config/dwm/autostart.sh" &
     fi
+    export XCURSOR_THEME=Bibata-Modern-Ice
+    export XCURSOR_SIZE=16
     exec dwm
   '';
 

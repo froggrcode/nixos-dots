@@ -16,6 +16,48 @@
     nvim = "nvim"; # Neovim config, ported from tonybanters/nvim
     micro = "micro"; #micro term editor
   };
+
+  # Tokyo Night (night variant) colors for GTK, using libadwaita's named colors.
+  # Shared by gtk-3.0 and gtk-4.0 below. Change a hex here to retheme.
+  tokyoNightCss = ''
+    @define-color accent_color #7aa2f7;
+    @define-color accent_bg_color #7aa2f7;
+    @define-color accent_fg_color #1a1b26;
+    @define-color destructive_color #f7768e;
+    @define-color destructive_bg_color #f7768e;
+    @define-color destructive_fg_color #1a1b26;
+    @define-color success_color #9ece6a;
+    @define-color success_bg_color #9ece6a;
+    @define-color success_fg_color #1a1b26;
+    @define-color warning_color #e0af68;
+    @define-color warning_bg_color #e0af68;
+    @define-color warning_fg_color #1a1b26;
+    @define-color error_color #f7768e;
+    @define-color error_bg_color #f7768e;
+    @define-color error_fg_color #1a1b26;
+    @define-color window_bg_color #1a1b26;
+    @define-color window_fg_color #c0caf5;
+    @define-color view_bg_color #16161e;
+    @define-color view_fg_color #c0caf5;
+    @define-color headerbar_bg_color #16161e;
+    @define-color headerbar_fg_color #c0caf5;
+    @define-color headerbar_border_color #292e42;
+    @define-color headerbar_backdrop_color #1a1b26;
+    @define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
+    @define-color card_bg_color #1f2335;
+    @define-color card_fg_color #c0caf5;
+    @define-color card_shade_color rgba(0, 0, 0, 0.36);
+    @define-color dialog_bg_color #1f2335;
+    @define-color dialog_fg_color #c0caf5;
+    @define-color popover_bg_color #1f2335;
+    @define-color popover_fg_color #c0caf5;
+    @define-color sidebar_bg_color #16161e;
+    @define-color sidebar_fg_color #c0caf5;
+    @define-color sidebar_backdrop_color #1a1b26;
+    @define-color sidebar_shade_color rgba(0, 0, 0, 0.36);
+    @define-color shade_color rgba(0, 0, 0, 0.36);
+    @define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
+  '';
 in {
   # Identity settings — this MUST match directly the username used inside the flake!
   home.username = "artyom";
@@ -73,13 +115,11 @@ in {
     gruvbox-plus-icons
     colloid-icon-theme
     kanagawa-icon-theme
-    # Catppuccin widget colors for Appearance -> Style. Plain nixpkgs build —
-    # no custom derivation. Known limitation: this build has no xfwm4 folder,
-    # so it can't be used for Window Manager -> Style (Gruvbox handles that).
-    (catppuccin-gtk.override {
-      variant = "mocha";
-      accents = ["blue"];
-    })
+    papirus-icon-theme
+    # GTK theme: adw-gtk3 (set in the gtk block below), recolored with Tokyo
+    # Night through CSS, so it does not depend on a theme package whose
+    # internal names change between versions.
+    adw-gtk3
 
     #---------------------------
     # Screenshots / recording
@@ -256,28 +296,35 @@ in {
 
   gtk = {
     enable = true;
+    # adw-gtk3 follows the libadwaita color names, so the two CSS blocks below
+    # recolor GTK3 apps (Thunar, ...) and GTK4/libadwaita apps the same way.
     theme = {
-      name = "gruvbox-dark";
-      package = pkgs.gruvbox-dark-gtk;
+      name = "adw-gtk3-dark";
+      package = pkgs.adw-gtk3;
     };
+    gtk3.extraCss = tokyoNightCss;
+    gtk4.extraCss = tokyoNightCss;
     iconTheme = {
-      name = "Gruvbox-Plus-Dark";
-      package = pkgs.gruvbox-plus-icons;
+      name = "Papirus-Dark";
+      package = pkgs.papirus-icon-theme;
     };
     font = {
-      name = "JetBrainsMono Nerd Font";
+      name = "Lilex Nerd Font";
       size = 11;
     };
   };
   #
-  # home.pointerCursor = {
-  #   name = "Bibata-Modern-Amber";
-  #   package = pkgs.bibata-cursors;
-  #   size = 16;
-  #   enable = true;
-  #   gtk.enable = true;
-  #   x11.enable = true; # covers XWayland apps (Steam, some older tools) too
-  # };
+  # Tell GTK apps to prefer the dark variant (also what libadwaita apps read).
+  dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+
+  home.pointerCursor = {
+    name = "Bibata-Modern-Ice";
+    package = pkgs.bibata-cursors;
+    size = 16;
+    enable = true;
+    gtk.enable = true;
+    x11.enable = true; # covers XWayland apps (Steam, some older tools) too
+  };
 
   #=========================================================================
   # NEOVIM — SCAFFOLDING FOR A FUTURE PRIMEAGEN-STYLE SETUP

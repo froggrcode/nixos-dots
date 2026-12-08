@@ -31,6 +31,7 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <X11/cursorfont.h>
+#include <X11/Xcursor/Xcursor.h>
 #include <X11/keysym.h>
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
@@ -1901,6 +1902,24 @@ setup(void)
 	cursor[CurNormal] = drw_cur_create(drw, XC_left_ptr);
 	cursor[CurResize] = drw_cur_create(drw, XC_sizing);
 	cursor[CurMove] = drw_cur_create(drw, XC_fleur);
+	/* Use the cursor THEME (Bibata) for the root window and the bar instead of
+	 * the plain X cursor font; fall back to the font cursor if the theme has
+	 * no such cursor. Without this the theme only shows over app windows. */
+	{
+		Cursor c;
+		if ((c = XcursorLibraryLoadCursor(dpy, "left_ptr"))) {
+			XFreeCursor(dpy, cursor[CurNormal]->cursor);
+			cursor[CurNormal]->cursor = c;
+		}
+		if ((c = XcursorLibraryLoadCursor(dpy, "fleur"))) {
+			XFreeCursor(dpy, cursor[CurMove]->cursor);
+			cursor[CurMove]->cursor = c;
+		}
+		if ((c = XcursorLibraryLoadCursor(dpy, "bottom_right_corner"))) {
+			XFreeCursor(dpy, cursor[CurResize]->cursor);
+			cursor[CurResize]->cursor = c;
+		}
+	}
 	/* init appearance */
 	scheme = ecalloc(LENGTH(colors) + 1, sizeof(Clr *));
 	scheme[LENGTH(colors)] = drw_scm_create(drw, colors[0], 3);

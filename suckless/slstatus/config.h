@@ -22,18 +22,36 @@ static const char unknown_str[] = "n/a";
  *
  * Check the battery name with: ls /sys/class/power_supply
  */
+// static const struct arg args[] = {
+// 	/* function       format                                  argument */
+//
+// 	/* now playing: prints nothing at all (no empty pill) when MPD is stopped */
+// 	{ run_command,    "%s",
+// 	  "t=$(mpc current | cut -c1-40); [ -n \"$t\" ] && printf '^b#101010^^c#8FE4E8^ %s ^d^ ' \"$t\"" },
+//
+// 	{ run_command,    "^b#101010^^c#7aa2f7^  %s ^d^ ",     "pamixer --get-volume-human" },
+//
+// 	/* battery: percent and charge state share one pill */
+// 	{ battery_perc,   "^b#101010^^c#9ece6a^ 󱊣 %s%%",        "BAT0" },
+// 	{ battery_state,  "%s ^d^ ",                              "BAT0" },
+//
+// 	{ datetime,       "^b#101010^^c#bb9af7^ 󰸗 %s ^d^",          "%a %d %b  %H:%M" },
+// };
 static const struct arg args[] = {
-	/* function       format                                  argument */
+	/* function format          argument */
 
 	/* now playing: prints nothing at all (no empty pill) when MPD is stopped */
-	{ run_command,    "%s",
-	  "t=$(mpc current | cut -c1-40); [ -n \"$t\" ] && printf '^b#101010^^c#8FE4E8^ %s ^d^ ' \"$t\"" },
+	{ run_command, "%s",
+	  "t=$(mpc current | cut -c1-40); [ -n \"$t\" ] && printf '^b#13141f^^c#7ec4e6^  %s ^d^ ' \"$t\"" },
 
-	{ run_command,    "^b#101010^^c#7aa2f7^  %s ^d^ ",     "pamixer --get-volume-human" },
+	/* volume */
+	{ run_command, "^b#13141f^^c#5c94eb^  %s ^d^ ", "pamixer --get-volume-human" },
 
 	/* battery: percent and charge state share one pill */
-	{ battery_perc,   "^b#101010^^c#9ece6a^ 󱊣 %s%%",        "BAT0" },
-	{ battery_state,  "%s ^d^ ",                              "BAT0" },
+	{ battery_perc, "^b#13141f^^c#39d98a^  %s%%", "BAT0" },
+	{ battery_state, "%s ^d^ ",                    "BAT0" },
 
-	{ datetime,       "^b#101010^^c#bb9af7^ 󰸗 %s ^d^",          "%a %d %b  %H:%M" },
+	/* datetime */
+	{ datetime,     "^b#13141f^^c#e04f44^  %s ^d^", "%a %d %b  %H:%M" },
 };
+

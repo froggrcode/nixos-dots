@@ -129,7 +129,8 @@
     enable = true;
     package = pkgs.slock.overrideAttrs (old: {
       src = ./suckless/slock;
-      buildInputs = (old.buildInputs or []) ++ [pkgs.imlib2];
+      # imlib2 for the blur; dwm's build inputs bring Xft, Xinerama and friends
+      buildInputs = (old.buildInputs or []) ++ [pkgs.imlib2] ++ pkgs.dwm.buildInputs;
     });
   };
   # services.tumbler.enable (thumbnail generation) and programs.xfconf.enable

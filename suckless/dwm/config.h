@@ -20,14 +20,23 @@ static const char col_gray2[]       = "#444444";
 static const char col_gray3[]       = "#bbbbbb";
 static const char col_gray4[]       = "#eeeeee";
 static const char col_cyan[]        = "#005577";
-static const char col_in1[]         = "#101010";
-static const char col_in2[]         = "#262626";
-static const char col_in3[]         = "#E4E4E4";
-static const char col_acc[]         = "#9fe044";
+// static const char col_in2[]         = "#262626";
+// static const char col_in3[]         = "#E4E4E4";
+// static const char col_acc[]         = "#9fe044";
+// static const char *colors[][3]      = {
+// 	/*               fg         bg         border   */
+// 	[SchemeNorm] = { col_in3, col_in1, col_in2 },
+// 	[SchemeSel]  = { col_in1, col_acc,  col_acc  },
+// };
+static const char col_in1[]       = "#13141f"; /* Deep hangar slate background */
+static const char col_in2[]       = "#292e42"; /* Unfocused window border */
+static const char col_in3[]       = "#dce4f2"; /* Lit white armor text */
+static const char col_acc[]       = "#f5b82e"; /* V-Fin Gold active bar accent */
+
 static const char *colors[][3]      = {
 	/*               fg         bg         border   */
-	[SchemeNorm] = { col_in3, col_in1, col_in2 },
-	[SchemeSel]  = { col_in1, col_acc,  col_acc  },
+	[SchemeNorm] = { col_in3,   col_in1,   col_in2 },
+	[SchemeSel]  = { col_in1,   col_acc,   col_acc },
 };
 
 /* tagging */
